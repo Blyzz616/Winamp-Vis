@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.0 - 2026-12-27
+- New style: Mesh. An open wire grid with no fill, so you can see through the gaps to the traces behind. Terrain is unchanged.
+
 ## 1.3.0 - 2026-12-27
 - New style: Terrain. The Points grid with each dot joined to its four neighbours, hidden lines removed, for an old-school 3D landscape look.
 

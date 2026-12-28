@@ -6,7 +6,7 @@ A rotating 3D oscilloscope for Winamp. The live waveform runs along the front ed
 
 ## Install
 
-1. Download [`Scope3D.zip`](https://github.com/Blyzz616/Winamp-Vis/raw/main/download/Scope3D.zip) (v1.3.0) and unzip it.
+1. Download [`Scope3D.zip`](https://github.com/Blyzz616/Winamp-Vis/raw/main/download/Scope3D.zip) (v1.4.0) and unzip it.
 2. Close Winamp and copy `vis_scope3d.dll` into its `Plugins` folder, usually `C:\Program Files (x86)\Winamp\Plugins`.
 3. Start Winamp, press `Ctrl+K`, select **Scope 3D** and click Start.
 
@@ -25,7 +25,7 @@ The DLL is unsigned, so Windows may warn about it. You can build it yourself ins
 
 ## Options
 
-- **Style:** Lines, Ridges, Wireframe, Solid, Points, Terrain
+- **Style:** Lines, Ridges, Wireframe, Solid, Points, Terrain, Mesh
 - **Colour:** Green phosphor, Amber, Ice, Fire, Rainbow
 - **History:** 1.5, 3 or 6 seconds
 - **Fall-off:** how quickly old peaks sink. Height follows `ln(1 + k*h) / k`, with `k` growing as a trace ages, so beats drop fast and ripples linger.
@@ -41,6 +41,10 @@ Points style (Lines at top left for comparison):
 Terrain style, which joins each point to its four neighbours:
 
 ![Terrain style in four colours](images/terrain.png)
+
+Mesh style, an open grid you can see through:
+
+![Mesh style in four colours](images/mesh.png)
 
 ## Build
 
