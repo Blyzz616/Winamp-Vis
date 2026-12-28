@@ -6,7 +6,7 @@ A rotating 3D oscilloscope for Winamp. The live waveform runs along the front ed
 
 ## Install
 
-1. Download `Scope3D.zip` from [Releases](../../releases/latest) and unzip it.
+1. Download [`Scope3D.zip`](https://github.com/Blyzz616/Winamp-Vis/raw/main/download/Scope3D.zip) (v1.2.0) and unzip it.
 2. Close Winamp and copy `vis_scope3d.dll` into its `Plugins` folder, usually `C:\Program Files (x86)\Winamp\Plugins`.
 3. Start Winamp, press `Ctrl+K`, select **Scope 3D** and click Start.
 
