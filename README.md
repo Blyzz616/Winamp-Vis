@@ -60,3 +60,7 @@ sudo apt install gcc-mingw-w64-i686
 Written for Winamp 2.x and 5.x. It embeds in Winamp's own visualizer window on 2.9 and later, and opens its own window on older versions. Tested so far under 32-bit Wine with a mock Winamp host.
 
 Not affiliated with Winamp or its owners.
+
+## License
+
+[MIT](LICENSE). Free to use, change and share. Keep the copyright notice with any copy.
