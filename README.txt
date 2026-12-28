@@ -1,4 +1,4 @@
-Scope 3D v1.2.0 - rotating 3D oscilloscope with scrolling history, for Winamp
+Scope 3D v1.3.0 - rotating 3D oscilloscope with scrolling history, for Winamp
 
 INSTALL
  1. Close Winamp.
@@ -7,7 +7,8 @@ INSTALL
  3. Start Winamp, press Ctrl+K, pick "Scope 3D", click Start.
 
 CONTROLS
- Right-click    style (lines, ridges, wireframe, solid, points), colour,
+ Right-click    style (lines, ridges, wireframe, solid, points,
+                terrain), colour,
                 history length, rotation, wave height,
                 fall-off (how fast old peaks sink; log curve, never reaches zero)
  Drag           rotate the view

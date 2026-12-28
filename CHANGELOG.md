@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0 - 2026-12-27
+- New style: Terrain. The Points grid with each dot joined to its four neighbours, hidden lines removed, for an old-school 3D landscape look.
+
 ## 1.2.0 - 2026-12-27
 - New style: Points (same as Lines, drawn as dots).
 

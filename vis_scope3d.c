@@ -42,9 +42,9 @@ typedef struct { HWND me; int flags; RECT r; void *user_ptr; int extra_data[64];
 #define COLS 192
 #define ROWS 121                       /* row 0 is the live trace */
 #define PI 3.14159265f
-enum { ST_LINES, ST_RIDGE, ST_GRID, ST_SOLID, ST_POINTS, NSTYLE };
+enum { ST_LINES, ST_RIDGE, ST_GRID, ST_SOLID, ST_POINTS, ST_TERRAIN, NSTYLE };
 enum { PAL_GREEN, PAL_AMBER, PAL_ICE, PAL_FIRE, PAL_RAINBOW, NPAL };
-static const char *styleName[] = { "Lines", "Ridges", "Wireframe", "Solid", "Points" };
+static const char *styleName[] = { "Lines", "Ridges", "Wireframe", "Solid", "Points", "Terrain" };
 static const char *palName[]   = { "Green phosphor", "Amber", "Ice", "Fire", "Rainbow" };
 static const char *lenName[]   = { "Short (1.5 s)", "Medium (3 s)", "Long (6 s)" };
 static const float lenSecs[]   = { 1.5f, 3.f, 6.f };
@@ -247,6 +247,32 @@ static void rowPoints(int step) {
         if ((serial - (unsigned)(i - 1)) % (unsigned)step == 0)
             glDrawArrays(GL_POINTS, i * (COLS / PSTEP), COLS / PSTEP);
 }
+/* The Points grid with every dot joined to its 4 neighbours. Straight links
+ * between dots (not along the full-resolution trace) give the faceted look. */
+static void terrain(int step, float width) {
+    int row[ROWS], nr = 0, nc = COLS / PSTEP, i, j, n = 0;
+    row[nr++] = 0;                                 /* live trace joins on at the front */
+    for (i = 1; i < ROWS; i++)
+        if ((serial - (unsigned)(i - 1)) % (unsigned)step == 0) row[nr++] = i;
+#define V(a, b) (unsigned short)(row[a] * COLS + (b) * PSTEP)
+    for (i = 0; i < nr - 1; i++) for (j = 0; j < nc - 1; j++) {
+        idx[n++] = V(i, j);     idx[n++] = V(i, j + 1); idx[n++] = V(i + 1, j);
+        idx[n++] = V(i, j + 1); idx[n++] = V(i + 1, j + 1); idx[n++] = V(i + 1, j);
+    }
+    /* black facets hide whatever is behind the hills */
+    glDisable(GL_BLEND); glEnable(GL_POLYGON_OFFSET_FILL);
+    glDisableClientState(GL_COLOR_ARRAY); glColor3f(0, 0, 0);
+    glDrawElements(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, idx);
+    glEnableClientState(GL_COLOR_ARRAY); glDisable(GL_POLYGON_OFFSET_FILL);
+    for (n = i = 0; i < nr; i++) for (j = 0; j < nc; j++) {
+        if (i && j < nc - 1) { idx[n++] = V(i, j); idx[n++] = V(i, j + 1); }
+        if (i < nr - 1)      { idx[n++] = V(i, j); idx[n++] = V(i + 1, j); }
+    }
+#undef V
+    glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glLineWidth(width);
+    glDrawElements(GL_LINES, n, GL_UNSIGNED_SHORT, idx);
+}
 static void surface(void) {
     int i, j, n = 0;
     for (i = 0; i < ROWS - 1; i++) for (j = 0; j < COLS - 1; j++) {
@@ -295,6 +321,10 @@ static void draw(HWND w) {
         glDisable(GL_DEPTH_TEST); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE);
         glPointSize(2.f * px); rowPoints(2);
         break;
+    case ST_TERRAIN:
+        terrain(2, 1.f * px);
+        glPointSize(2.f * px); rowPoints(2);
+        break;
     case ST_RIDGE:                                                  /* black curtain under each trace */
         glDisable(GL_BLEND); glEnable(GL_POLYGON_OFFSET_FILL);
         glDisableClientState(GL_COLOR_ARRAY); glColor3f(0, 0, 0);
@@ -332,7 +362,12 @@ static void draw(HWND w) {
     glDisableClientState(GL_COLOR_ARRAY);
     {
         float c[3]; colour(.75f, 0, c);
-        if (cfg.style == ST_POINTS) {
+        if (cfg.style == ST_TERRAIN) {              /* front edge has the same facets */
+            glColor4f(c[0], c[1], c[2], .22f); glLineWidth(6 * px); glDrawArrays(GL_LINE_STRIP, 0, COLS / PSTEP);
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            glColor4f(c[0], c[1], c[2], 1.f);  glLineWidth(1.6f * px); glDrawArrays(GL_LINE_STRIP, 0, COLS / PSTEP);
+            glPointSize(3 * px); glDrawArrays(GL_POINTS, 0, COLS / PSTEP);
+        } else if (cfg.style == ST_POINTS) {
             glColor4f(c[0], c[1], c[2], .22f); glPointSize(7 * px); glDrawArrays(GL_POINTS, 0, COLS / PSTEP);
             glColor4f(c[0], c[1], c[2], 1.f);  glPointSize(3 * px); glDrawArrays(GL_POINTS, 0, COLS / PSTEP);
         } else {
@@ -616,5 +651,5 @@ static void __cdecl Config(winampVisModule *m) {
 
 static winampVisModule mod = { "Scope 3D", NULL, NULL, 0, 0, 25, 10, 0, 2, {{0}}, {{0}}, Config, Init, Render, Quit, NULL };
 static winampVisModule *__cdecl getModule(int i) { return i == 0 ? &mod : NULL; }
-static winampVisHeader hdr = { 0x101, "Scope 3D - rotating oscilloscope v1.2.0", getModule };
+static winampVisHeader hdr = { 0x101, "Scope 3D - rotating oscilloscope v1.3.0", getModule };
 __declspec(dllexport) winampVisHeader *__cdecl winampVisGetHeader(void) { return &hdr; }
